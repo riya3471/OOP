@@ -1,0 +1,823 @@
+{
+  "cells": [
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd\n",
+        "import numpy as np\n",
+        "\n",
+        "dirty = pd.DataFrame({\n",
+        "    \"student_id\": [\"S001\",\"S002\",\"S003\",\"S001\",\"S004\",\"S005\",\"S006\"],\n",
+        "    \"name\":[\"Alice\", \"Bob\", None, \"Alice\", \"Carol\", \"David\", None],\n",
+        "    \"age\": [\"22\", \"bad\", \"23\", \"22\", None, \"21\", \"24\"],\n",
+        "    \"mark\": [88.0, 72.0, None, 88.0, 91.0, \"N/A\", 85.0],\n",
+        "    \"grade\": [\"HD\", \"D\", None, \"HD\", \"HD\", None, \"D\"],\n",
+        "    \"enrolled\": [1, 1, 1, 1, 0, 1, 1],\n",
+        "    \"signup_date\": [\"2025-01-10\", \"2025 -01 -12\", \"2025 -01 -15\", \"2025 -01 -10\", \"not a date\", \"2025 -01 -20 \", \"2025 -01 -22\"]\n",
+        "})"
+      ],
+      "metadata": {
+        "id": "LJjBsPY_EftB"
+      },
+      "execution_count": 26,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Task 1- Diagnose:\n",
+        "#1. Print the shape, dtypes, and .info().\n",
+        "print(\"Shape \\n\")\n",
+        "print(dirty.shape, \"\\n\")\n",
+        "\n",
+        "print(\"dtypes \\n\")\n",
+        "print(dirty.dtypes, \"\\n\")\n",
+        "\n",
+        "print(\"info() \\n\")\n",
+        "print(dirty.info())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "QplwyMV7Ek7l",
+        "outputId": "6a54551a-b844-449b-ba57-d835f20a1749"
+      },
+      "execution_count": 2,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Shape \n",
+            "\n",
+            "(7, 7) \n",
+            "\n",
+            "dtypes \n",
+            "\n",
+            "student_id     object\n",
+            "name           object\n",
+            "age            object\n",
+            "mark           object\n",
+            "grade          object\n",
+            "enrolled        int64\n",
+            "signup_date    object\n",
+            "dtype: object \n",
+            "\n",
+            "info() \n",
+            "\n",
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "RangeIndex: 7 entries, 0 to 6\n",
+            "Data columns (total 7 columns):\n",
+            " #   Column       Non-Null Count  Dtype \n",
+            "---  ------       --------------  ----- \n",
+            " 0   student_id   7 non-null      object\n",
+            " 1   name         5 non-null      object\n",
+            " 2   age          6 non-null      object\n",
+            " 3   mark         6 non-null      object\n",
+            " 4   grade        5 non-null      object\n",
+            " 5   enrolled     7 non-null      int64 \n",
+            " 6   signup_date  7 non-null      object\n",
+            "dtypes: int64(1), object(6)\n",
+            "memory usage: 524.0+ bytes\n",
+            "None\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "#2. Print the count and percentage of missing values per column.\n",
+        "print(\"for count \\n\")\n",
+        "print(dirty.isna().sum(), \"\\n\")\n",
+        "\n",
+        "print(\"for percentage \\n\")\n",
+        "percentage = dirty.isna().mean() * 100\n",
+        "print(percentage.sort_values(ascending=False).round(2))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "v-VV9e4vE-di",
+        "outputId": "5000c0bc-d436-47b5-ab3b-13f4b6c66732"
+      },
+      "execution_count": 3,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "for count \n",
+            "\n",
+            "student_id     0\n",
+            "name           2\n",
+            "age            1\n",
+            "mark           1\n",
+            "grade          2\n",
+            "enrolled       0\n",
+            "signup_date    0\n",
+            "dtype: int64 \n",
+            "\n",
+            "for percentage \n",
+            "\n",
+            "name           28.57\n",
+            "grade          28.57\n",
+            "age            14.29\n",
+            "mark           14.29\n",
+            "student_id      0.00\n",
+            "enrolled        0.00\n",
+            "signup_date     0.00\n",
+            "dtype: float64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "#. Identify Which columns have wrong types.\n",
+        "1.   age should me numeric\n",
+        "2.   signup date should be datetime\n",
+        "\n",
+        "\n",
+        "3. student id should be numberic(optional)."
+      ],
+      "metadata": {
+        "id": "rPxjFPZVFJLz"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "#4. Note which rows appear to be duplicates.\n",
+        "duplicates = dirty[dirty.duplicated()]\n",
+        "print(duplicates)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "fV_pF7nqFfuR",
+        "outputId": "183013f9-ab88-479d-f1d1-bc4297ec0a46"
+      },
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Empty DataFrame\n",
+            "Columns: [student_id, name, age, mark, grade, enrolled, signup_date]\n",
+            "Index: []\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Task2: Clean:\n",
+        "#1. Remove exact duplicate rows.\n",
+        "dirty = dirty.drop_duplicates()\n",
+        "\n",
+        "#2. Convert age to numeric using pd.to_numeric with errors=’coerce’, then fill NaN with the median.\n",
+        "dirty[\"age\"] = pd.to_numeric(dirty[\"age\"], errors=\"coerce\")\n",
+        "dirty[\"age\"] = dirty[\"age\"].fillna(dirty[\"age\"].median())\n",
+        "\n",
+        "#3. Convert mark to numeric with errors=’coerce’, then fill NaN with the mean.\n",
+        "dirty[\"mark\"] = pd.to_numeric(dirty[\"mark\"], errors=\"coerce\")\n",
+        "dirty[\"mark\"] = dirty[\"mark\"].fillna(dirty[\"mark\"].mean())\n",
+        "\n",
+        "#4. Fill missing grade with the most frequent grade (mode).\n",
+        "dirty[\"grade\"] = dirty[\"grade\"].fillna(dirty[\"grade\"].mode()[0])\n",
+        "\n",
+        "#5. Fill missing name with \"Unknown\".\n",
+        "dirty[\"name\"] = dirty[\"name\"].fillna(\"Unknown\")\n",
+        "\n",
+        "#6. Convert enrolled to boolean.\n",
+        "dirty[\"enrolled\"] = dirty[\"enrolled\"].astype(bool)\n",
+        "\n",
+        "#7. Convert signup_date to datetime with errors=’coerce’ and drop rows where it is NaT.\n",
+        "dirty[\"signup_date\"] = dirty[\"signup_date\"].str.replace(\" \", \"\", regex=False)\n",
+        "dirty[\"signup_date\"] = pd.to_datetime(dirty[\"signup_date\"], errors=\"coerce\")\n",
+        "dirty = dirty.dropna(subset=[\"signup_date\"])"
+      ],
+      "metadata": {
+        "id": "LLP5RSh4Fz-S"
+      },
+      "execution_count": 5,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Task3 : Validate:\n",
+        "#1. Run .isna().sum()- confirm zero missing values remain in core columns.\n",
+        "print(dirty.isna().sum())\n",
+        "\n",
+        "#2. Run .dtypes- confirm all types are correct.\n",
+        "print(dirty.dtypes)\n",
+        "\n",
+        "#3. Print the final clean DataFrame.\n",
+        "print(dirty)\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "TiQLazUbF5_k",
+        "outputId": "5495477e-0725-4fdf-8118-e9c5cdff2f63"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "student_id     0\n",
+            "name           0\n",
+            "age            0\n",
+            "mark           0\n",
+            "grade          0\n",
+            "enrolled       0\n",
+            "signup_date    0\n",
+            "dtype: int64\n",
+            "student_id             object\n",
+            "name                   object\n",
+            "age                   float64\n",
+            "mark                  float64\n",
+            "grade                  object\n",
+            "enrolled                 bool\n",
+            "signup_date    datetime64[ns]\n",
+            "dtype: object\n",
+            "  student_id     name   age  mark grade  enrolled signup_date\n",
+            "0       S001    Alice  22.0  88.0    HD      True  2025-01-10\n",
+            "1       S002      Bob  22.0  72.0     D      True  2025-01-12\n",
+            "2       S003  Unknown  23.0  84.8    HD      True  2025-01-15\n",
+            "3       S001    Alice  22.0  88.0    HD      True  2025-01-10\n",
+            "5       S005    David  21.0  84.8    HD      True  2025-01-20\n",
+            "6       S006  Unknown  24.0  85.0     D      True  2025-01-22\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "url = (\"https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv\")\n",
+        "df = pd.read_csv(url)\n",
+        "print(df)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "z0xc_DRkF8Wj",
+        "outputId": "c840e421-4bff-4b37-eef7-e73d8bcca4cc"
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "     PassengerId  Survived  Pclass  \\\n",
+            "0              1         0       3   \n",
+            "1              2         1       1   \n",
+            "2              3         1       3   \n",
+            "3              4         1       1   \n",
+            "4              5         0       3   \n",
+            "..           ...       ...     ...   \n",
+            "886          887         0       2   \n",
+            "887          888         1       1   \n",
+            "888          889         0       3   \n",
+            "889          890         1       1   \n",
+            "890          891         0       3   \n",
+            "\n",
+            "                                                  Name     Sex   Age  SibSp  \\\n",
+            "0                              Braund, Mr. Owen Harris    male  22.0      1   \n",
+            "1    Cumings, Mrs. John Bradley (Florence Briggs Th...  female  38.0      1   \n",
+            "2                               Heikkinen, Miss. Laina  female  26.0      0   \n",
+            "3         Futrelle, Mrs. Jacques Heath (Lily May Peel)  female  35.0      1   \n",
+            "4                             Allen, Mr. William Henry    male  35.0      0   \n",
+            "..                                                 ...     ...   ...    ...   \n",
+            "886                              Montvila, Rev. Juozas    male  27.0      0   \n",
+            "887                       Graham, Miss. Margaret Edith  female  19.0      0   \n",
+            "888           Johnston, Miss. Catherine Helen \"Carrie\"  female   NaN      1   \n",
+            "889                              Behr, Mr. Karl Howell    male  26.0      0   \n",
+            "890                                Dooley, Mr. Patrick    male  32.0      0   \n",
+            "\n",
+            "     Parch            Ticket     Fare Cabin Embarked  \n",
+            "0        0         A/5 21171   7.2500   NaN        S  \n",
+            "1        0          PC 17599  71.2833   C85        C  \n",
+            "2        0  STON/O2. 3101282   7.9250   NaN        S  \n",
+            "3        0            113803  53.1000  C123        S  \n",
+            "4        0            373450   8.0500   NaN        S  \n",
+            "..     ...               ...      ...   ...      ...  \n",
+            "886      0            211536  13.0000   NaN        S  \n",
+            "887      0            112053  30.0000   B42        S  \n",
+            "888      2        W./C. 6607  23.4500   NaN        S  \n",
+            "889      0            111369  30.0000  C148        C  \n",
+            "890      0            370376   7.7500   NaN        Q  \n",
+            "\n",
+            "[891 rows x 12 columns]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 1. Print the count of missing values per column, sorted descending.\n",
+        "print(df.isna().sum().sort_values(ascending=False))\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "YV3XJcP-GAe2",
+        "outputId": "a3096046-29a5-47cb-d649-56693197c8ec"
+      },
+      "execution_count": 8,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Cabin          687\n",
+            "Age            177\n",
+            "Embarked         2\n",
+            "PassengerId      0\n",
+            "Name             0\n",
+            "Pclass           0\n",
+            "Survived         0\n",
+            "Sex              0\n",
+            "Parch            0\n",
+            "SibSp            0\n",
+            "Fare             0\n",
+            "Ticket           0\n",
+            "dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 2. Print the percentage missing per column (2 decimal places).\n",
+        "missing_percentage = (df.isna().mean() * 100).round(2).sort_values(ascending=False)\n",
+        "print(missing_percentage)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Yc6CmtO_GDxp",
+        "outputId": "15a75c61-2682-4ff1-e838-b644883b6fe3"
+      },
+      "execution_count": 9,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Cabin          77.10\n",
+            "Age            19.87\n",
+            "Embarked        0.22\n",
+            "PassengerId     0.00\n",
+            "Name            0.00\n",
+            "Pclass          0.00\n",
+            "Survived        0.00\n",
+            "Sex             0.00\n",
+            "Parch           0.00\n",
+            "SibSp           0.00\n",
+            "Fare            0.00\n",
+            "Ticket          0.00\n",
+            "dtype: float64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 3. Identify columns where more than 50% of values are missing.\n",
+        "print(\"\\nColumns with more than 50% missing values:\")\n",
+        "print(missing_percentage[missing_percentage > 50])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "yuRtfRSrGGRF",
+        "outputId": "a336b15e-49c8-47c5-dad5-062c0213d132"
+      },
+      "execution_count": 10,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Columns with more than 50% missing values:\n",
+            "Cabin    77.1\n",
+            "dtype: float64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 4. Print all rows where both Age and Cabin are missing simultaneously.\n",
+        "print(\"\\nRows where both Age and Cabin are missing:\")\n",
+        "print(df[df[\"Age\"].isna() & df[\"Cabin\"].isna()])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "--cvffFUGIeD",
+        "outputId": "a03cb16f-8b6b-4da8-f54e-bac7064dd8ad"
+      },
+      "execution_count": 11,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Rows where both Age and Cabin are missing:\n",
+            "     PassengerId  Survived  Pclass                                      Name  \\\n",
+            "5              6         0       3                          Moran, Mr. James   \n",
+            "17            18         1       2              Williams, Mr. Charles Eugene   \n",
+            "19            20         1       3                   Masselmani, Mrs. Fatima   \n",
+            "26            27         0       3                   Emir, Mr. Farred Chehab   \n",
+            "28            29         1       3             O'Dwyer, Miss. Ellen \"Nellie\"   \n",
+            "..           ...       ...     ...                                       ...   \n",
+            "859          860         0       3                          Razi, Mr. Raihed   \n",
+            "863          864         0       3         Sage, Miss. Dorothy Edith \"Dolly\"   \n",
+            "868          869         0       3               van Melkebeke, Mr. Philemon   \n",
+            "878          879         0       3                        Laleff, Mr. Kristo   \n",
+            "888          889         0       3  Johnston, Miss. Catherine Helen \"Carrie\"   \n",
+            "\n",
+            "        Sex  Age  SibSp  Parch      Ticket     Fare Cabin Embarked  \n",
+            "5      male  NaN      0      0      330877   8.4583   NaN        Q  \n",
+            "17     male  NaN      0      0      244373  13.0000   NaN        S  \n",
+            "19   female  NaN      0      0        2649   7.2250   NaN        C  \n",
+            "26     male  NaN      0      0        2631   7.2250   NaN        C  \n",
+            "28   female  NaN      0      0      330959   7.8792   NaN        Q  \n",
+            "..      ...  ...    ...    ...         ...      ...   ...      ...  \n",
+            "859    male  NaN      0      0        2629   7.2292   NaN        C  \n",
+            "863  female  NaN      8      2    CA. 2343  69.5500   NaN        S  \n",
+            "868    male  NaN      0      0      345777   9.5000   NaN        S  \n",
+            "878    male  NaN      0      0      349217   7.8958   NaN        S  \n",
+            "888  female  NaN      1      2  W./C. 6607  23.4500   NaN        S  \n",
+            "\n",
+            "[158 rows x 12 columns]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 4. Print all rows where both Age and Cabin are missing simultaneously.\n",
+        "print(\"\\nRows where both Age and Cabin are missing:\")\n",
+        "print(df[df[\"Age\"].isna() & df[\"Cabin\"].isna()])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "wqEowqSHGKRD",
+        "outputId": "c6343ca2-ef83-4c8c-fb8c-f499357e1d22"
+      },
+      "execution_count": 12,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Rows where both Age and Cabin are missing:\n",
+            "     PassengerId  Survived  Pclass                                      Name  \\\n",
+            "5              6         0       3                          Moran, Mr. James   \n",
+            "17            18         1       2              Williams, Mr. Charles Eugene   \n",
+            "19            20         1       3                   Masselmani, Mrs. Fatima   \n",
+            "26            27         0       3                   Emir, Mr. Farred Chehab   \n",
+            "28            29         1       3             O'Dwyer, Miss. Ellen \"Nellie\"   \n",
+            "..           ...       ...     ...                                       ...   \n",
+            "859          860         0       3                          Razi, Mr. Raihed   \n",
+            "863          864         0       3         Sage, Miss. Dorothy Edith \"Dolly\"   \n",
+            "868          869         0       3               van Melkebeke, Mr. Philemon   \n",
+            "878          879         0       3                        Laleff, Mr. Kristo   \n",
+            "888          889         0       3  Johnston, Miss. Catherine Helen \"Carrie\"   \n",
+            "\n",
+            "        Sex  Age  SibSp  Parch      Ticket     Fare Cabin Embarked  \n",
+            "5      male  NaN      0      0      330877   8.4583   NaN        Q  \n",
+            "17     male  NaN      0      0      244373  13.0000   NaN        S  \n",
+            "19   female  NaN      0      0        2649   7.2250   NaN        C  \n",
+            "26     male  NaN      0      0        2631   7.2250   NaN        C  \n",
+            "28   female  NaN      0      0      330959   7.8792   NaN        Q  \n",
+            "..      ...  ...    ...    ...         ...      ...   ...      ...  \n",
+            "859    male  NaN      0      0        2629   7.2292   NaN        C  \n",
+            "863  female  NaN      8      2    CA. 2343  69.5500   NaN        S  \n",
+            "868    male  NaN      0      0      345777   9.5000   NaN        S  \n",
+            "878    male  NaN      0      0      349217   7.8958   NaN        S  \n",
+            "888  female  NaN      1      2  W./C. 6607  23.4500   NaN        S  \n",
+            "\n",
+            "[158 rows x 12 columns]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Goal:\n",
+        "# 1. Age – fill missing values with the median age (not mean – why?).\n",
+        "df[\"Age\"] = df[\"Age\"].fillna(df[\"Age\"].median())"
+      ],
+      "metadata": {
+        "id": "AmUirJNgGNK5"
+      },
+      "execution_count": 13,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 2. Embarked – fill missing values with the mode (most common port).\n",
+        "df[\"Embarked\"] = df[\"Embarked\"].fillna(df[\"Embarked\"].mode()[0])\n"
+      ],
+      "metadata": {
+        "id": "f_dMUAZJGP5B"
+      },
+      "execution_count": 14,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 3. Cabin – this column is over 77% missing. Drop it entirely using\n",
+        "# df.drop(columns=[\"Cabin\"]).\n",
+        "df = df.drop(columns=[\"Cabin\"])"
+      ],
+      "metadata": {
+        "id": "BSqT-fS3GRx0"
+      },
+      "execution_count": 15,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 4. After cleaning, verify df.isna().sum() shows zero for all three columns.\n",
+        "print(df[[\"Age\", \"Embarked\"]].isna().sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "pTcHLwGbGUGE",
+        "outputId": "0d2e10ef-c8a2-4657-9702-68fd614be0ad"
+      },
+      "execution_count": 16,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Age         0\n",
+            "Embarked    0\n",
+            "dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "# Write a one-sentence justification in a Markdown cell for each imputation decision.\n",
+        "\n",
+        "\n",
+        "1.  Age: Missing values were filled with the median because the Age\n",
+        "distribution contains outliers, and the median is more robust than the mean.\n",
+        "2.   Embarked: Missing values were filled with the mode because Embarked is a categorical variable, and the most frequent category is the most appropriate replacement.\n",
+        "3. Cabin: The Cabin column was dropped because more than 77% of its values were missing, making it unreliable for analysis and imputation.\n",
+        "\n",
+        "\n",
+        "\n"
+      ],
+      "metadata": {
+        "id": "3bg-eKNyGafD"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "raw = pd.DataFrame({\n",
+        "    \"product_id\": [\"P01\",\"P02\",\"P03\",\"P04\"],\n",
+        "    \"price\": [\"19.99\", \"bad\", \"24.50\", \"12.00\"],\n",
+        "    \"stock\": [\"100\", \"200\", \"N/A\", \"150\"],\n",
+        "    \"in_stock\": [1, 1, 0, 1],\n",
+        "    \"listed_date\": [\"2025-01-01\", \"2025-02-14\", \"oops\", \"2025-03-10\"],\n",
+        "})"
+      ],
+      "metadata": {
+        "id": "zz8rCkEnGzWx"
+      },
+      "execution_count": 17,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 1. Print dtypes and identify which columns have wrong types.\n",
+        "print(\"\\nOriginal datatypes:\")\n",
+        "print(raw.dtypes)"
+      ],
+      "metadata": {
+        "id": "YilawWunG2WO",
+        "outputId": "3546412b-b801-4886-b05c-0aa2f55ef26a",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 18,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Original datatypes:\n",
+            "product_id     object\n",
+            "price          object\n",
+            "stock          object\n",
+            "in_stock        int64\n",
+            "listed_date    object\n",
+            "dtype: object\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "#Columns with wrong datatypes:\n",
+        "1. price should be numeric\n",
+        "2. stock should be numeric\n",
+        "3. listed date should be datetime."
+      ],
+      "metadata": {
+        "id": "QTOXuk4QG9HN"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 2. Convert price and stock to numeric with errors=’coerce’.\n",
+        "raw[\"price\"] = pd.to_numeric(raw[\"price\"], errors=\"coerce\")\n",
+        "raw[\"stock\"] = pd.to_numeric(raw[\"stock\"], errors=\"coerce\")"
+      ],
+      "metadata": {
+        "id": "NbNpwACTHEGJ"
+      },
+      "execution_count": 19,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 3. Fill resulting NaN in stock with 0 and in price with the median price.\n",
+        "raw[\"stock\"] = raw[\"stock\"].fillna(0)\n",
+        "raw[\"price\"] = raw[\"price\"].fillna(raw[\"price\"].median())"
+      ],
+      "metadata": {
+        "id": "XoYox-BvHGHY"
+      },
+      "execution_count": 20,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 4. Convert in_stock to bool.\n",
+        "raw[\"in_stock\"] = raw[\"in_stock\"].astype(bool)"
+      ],
+      "metadata": {
+        "id": "q9PX7u86HIF3"
+      },
+      "execution_count": 21,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# 5. Convert listed_date to datetime\n",
+        "raw[\"listed_date\"] = pd.to_datetime(raw[\"listed_date\"], errors=\"coerce\")"
+      ],
+      "metadata": {
+        "id": "Zj0RC1U-HJtq"
+      },
+      "execution_count": 22,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"\\nUpdated datatypes:\")\n",
+        "print(raw.dtypes)"
+      ],
+      "metadata": {
+        "id": "j-AhHNApHLnv",
+        "outputId": "98e9853b-8e2b-47d6-ff1b-d5a84d580e64",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 23,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Updated datatypes:\n",
+            "product_id             object\n",
+            "price                 float64\n",
+            "stock                 float64\n",
+            "in_stock                 bool\n",
+            "listed_date    datetime64[ns]\n",
+            "dtype: object\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(raw)"
+      ],
+      "metadata": {
+        "id": "HLqRPiuvHOYV",
+        "outputId": "0d5441c2-bb74-4d15-dac0-743059b62713",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        }
+      },
+      "execution_count": 24,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "  product_id  price  stock  in_stock listed_date\n",
+            "0        P01  19.99  100.0      True  2025-01-01\n",
+            "1        P02  19.99  200.0      True  2025-02-14\n",
+            "2        P03  24.50    0.0     False         NaT\n",
+            "3        P04  12.00  150.0      True  2025-03-10\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "_mTgBBBLH-pu"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ],
+  "metadata": {
+    "colab": {
+      "name": "Table of contents for collab.research.google.com.ipynb",
+      "provenance": []
+    },
+    "kernelspec": {
+      "display_name": "Python 3 (ipykernel)",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "codemirror_mode": {
+        "name": "ipython",
+        "version": 3
+      },
+      "file_extension": ".py",
+      "mimetype": "text/x-python",
+      "name": "python",
+      "nbconvert_exporter": "python",
+      "pygments_lexer": "ipython3",
+      "version": "3.10.6"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 0
+}
